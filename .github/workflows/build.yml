@@ -19,7 +19,10 @@ jobs:
 
       # Runner 自带 Android SDK；这里只补编译要用的平台和构建工具
       - name: Install Android platform
-        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+        run: |
+          SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          echo "using $SDKMANAGER"
+          yes | "$SDKMANAGER" "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
