@@ -123,15 +123,15 @@ fun DownloadScreen(onBack: () -> Unit) {
                     Slider(
                         value = state.connections.toFloat(),
                         onValueChange = { vm.setConnections(it.roundToInt()) },
-                        valueRange = 1f..64f,
-                        steps = 62,
+                        valueRange = 1f..256f,
+                        steps = 254,
                         enabled = !state.running,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("自适应加连接", style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                "单连接还有余量时自动提到 ${(state.connections * 2).coerceAtMost(128)} 路",
+                                "单连接还有余量时自动加 8 路，上限 ${(state.connections * 2).coerceAtMost(256)} 路",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -309,7 +309,7 @@ fun DownloadScreen(onBack: () -> Unit) {
 
             item {
                 Text(
-                    text = "说明：并发数越高不代表一定越快，取决于源站给每条连接的额度。逐连接速度里红色的说明那条连接被限速，会自动断开换线。",
+                    text = "说明：并发越高不一定越快。超过 64 路后手机的文件句柄和内核 socket 缓冲会先成为瓶颈，而且单账号高并发容易被风控。逐连接速度里红色的说明那条被限速，会自动断开换线。建议从 16 开始，每档跑 10 秒记下总速，找到拐点。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),

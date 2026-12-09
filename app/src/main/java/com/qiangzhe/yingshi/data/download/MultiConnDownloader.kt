@@ -9,11 +9,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
@@ -29,13 +32,26 @@ import kotlin.math.min
  * 4. 逐连接速度采样：便于界面展示和判断是否需要加连接。
  * 5. 严格校验：写入字节数与预期不符即失败，避免生成空洞文件。
  */
-class MultiConnDownloader(private val client: OkHttpClient) {
+class MultiConnDownloader(base: OkHttpClient) {
+
+    /**
+     * ★ 必须强制 HTTP/1.1。
+     *
+     * OkHttp 默认会协商 h2，而 h2 把多个请求多路复用进**同一条 TCP 连接**——
+     * 那样开 N 路实际仍是 1 条物理连接，源站按连接限速时等于没开。
+     * 只有 h1.1 才能让每路 Range 请求各占一条独立连接，实现真正的并发叠加。
+     */
+    private val client: OkHttpClient = base.newBuilder()
+        .protocols(listOf(Protocol.HTTP_1_1))
+        .connectionPool(ConnectionPool(512, 5, TimeUnit.MINUTES))
+        .retryOnConnectionFailure(true)
+        .build()
 
     data class Options(
         /** 起始并发 */
         val connections: Int = 32,
         /** 允许自适应提升到的上限 */
-        val maxConnections: Int = 64,
+        val maxConnections: Int = 256,
         /** 允许自适应加连接 */
         val adaptive: Boolean = true,
         val minChunk: Long = 512L * 1024,

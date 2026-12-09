@@ -66,7 +66,7 @@ class DownloadViewModel(
                     dest = dest,
                     options = MultiConnDownloader.Options(
                         connections = s.connections,
-                        maxConnections = (s.connections * 2).coerceAtMost(128),
+                        maxConnections = (s.connections * 2).coerceAtMost(256),
                         adaptive = s.adaptive,
                     ),
                 ) { p ->
