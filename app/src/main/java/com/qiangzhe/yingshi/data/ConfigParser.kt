@@ -13,8 +13,9 @@ import com.qiangzhe.yingshi.model.TvBoxConfig
 /** 手写解析：配置文件千奇百怪，字段缺失、类型不对都不能崩。 */
 object ConfigParser {
 
-    fun parse(text: String): TvBoxConfig {
-        val t = text.trim().removePrefix("\uFEFF")
+    fun parse(rawText: String): TvBoxConfig {
+        // 加密接口（2423 / base64）先还原；网页等异常内容会在这里抛出可读原因
+        val t = ConfigDecoder.decode(rawText).trim()
         if (t.startsWith("#EXTM3U")) return TvBoxConfig(lives = M3uParser.parse(t))
         val start = t.indexOf('{')
         val end = t.lastIndexOf('}')

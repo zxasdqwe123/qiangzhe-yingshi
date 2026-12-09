@@ -100,6 +100,14 @@ fun ConfigScreen(onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp),
                         )
+                        if (config.sites.isNotEmpty() && config.supportedSites.isEmpty()) {
+                            Text(
+                                text = "注意：这个接口的 ${config.sites.size} 个站点全部是 jar 爬虫（type 3），当前版本只支持 CMS 直连（type 0/1），导入后不会有可用站点。",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
                         config.warningText?.let { warning ->
                             Text(
                                 text = warning,
