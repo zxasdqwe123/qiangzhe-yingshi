@@ -17,8 +17,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Runner 自带 Android SDK；这里只补编译要用的平台和构建工具
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
