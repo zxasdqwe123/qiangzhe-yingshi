@@ -28,6 +28,7 @@ object Routes {
     const val SEARCH = "search"
     const val MINE = "mine"
     const val CONFIG = "config"
+    const val DOWNLOAD = "download"
     const val DETAIL = "detail/{siteKey}/{vodId}?name={name}&pic={pic}&remarks={remarks}"
 
     fun detail(siteKey: String, vodId: String, name: String, pic: String, remarks: String): String {

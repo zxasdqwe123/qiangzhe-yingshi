@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +62,7 @@ fun MineScreen(
     onOpenDetail: (siteKey: String, vodId: String, name: String, pic: String, remarks: String) -> Unit,
     onResume: (History) -> Unit,
     onOpenConfig: () -> Unit,
+    onOpenDownload: () -> Unit,
 ) {
     val vm: MineViewModel = qzViewModel { MineViewModel(it) }
     val favorites by vm.favorites.collectAsStateWithLifecycle()
@@ -103,6 +105,7 @@ fun MineScreen(
                 settings = settings,
                 onUpdate = vm::updateSettings,
                 onOpenConfig = onOpenConfig,
+                onOpenDownload = onOpenDownload,
             )
         }
     }
@@ -299,6 +302,7 @@ private fun SettingsTab(
     settings: com.qiangzhe.yingshi.data.SettingsState,
     onUpdate: ((com.qiangzhe.yingshi.data.SettingsState) -> com.qiangzhe.yingshi.data.SettingsState) -> Unit,
     onOpenConfig: () -> Unit,
+    onOpenDownload: () -> Unit,
 ) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -321,6 +325,30 @@ private fun SettingsTab(
                         Text("配置管理", style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = "导入或切换接口、直播源",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+                }
+            }
+        }
+        item {
+            Surface(
+                onClick = onOpenDownload,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text("多连接下载", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "分片并发下载直链，可看逐连接速度",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

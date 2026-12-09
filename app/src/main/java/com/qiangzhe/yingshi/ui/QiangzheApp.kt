@@ -27,6 +27,7 @@ import androidx.navigation.navArgument
 import com.qiangzhe.yingshi.player.PlayerArgs
 import com.qiangzhe.yingshi.ui.config.ConfigScreen
 import com.qiangzhe.yingshi.ui.detail.DetailScreen
+import com.qiangzhe.yingshi.ui.download.DownloadScreen
 import com.qiangzhe.yingshi.ui.home.HomeScreen
 import com.qiangzhe.yingshi.ui.live.LiveScreen
 import com.qiangzhe.yingshi.ui.mine.MineScreen
@@ -109,7 +110,11 @@ fun QiangzheApp() {
                         openDetail(history.siteKey, history.vodId, history.name, history.pic, history.remarks)
                     },
                     onOpenConfig = { nav.navigate(Routes.CONFIG) },
+                    onOpenDownload = { nav.navigate(Routes.DOWNLOAD) },
                 )
+            }
+            composable(Routes.DOWNLOAD) {
+                DownloadScreen(onBack = { nav.popBackStack() })
             }
             composable(Routes.CONFIG) {
                 ConfigScreen(onBack = { nav.popBackStack() })

@@ -88,6 +88,7 @@ class AppContainer(context: Context) {
     val store = Store(context)
     val settings = Settings(context.getSharedPreferences("qz_settings", Context.MODE_PRIVATE))
     val searchPrefs: SharedPreferences = context.getSharedPreferences("qz_search", Context.MODE_PRIVATE)
+    val httpClient: okhttp3.OkHttpClient get() = Http.client
     val liveRepo = LiveRepository()
     val parseResolver = ParseResolver { configRepo.state.value.config }
 
