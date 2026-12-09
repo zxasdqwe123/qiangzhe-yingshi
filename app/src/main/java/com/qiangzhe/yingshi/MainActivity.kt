@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
+import com.qiangzhe.yingshi.ui.QiangzheApp
 import com.qiangzhe.yingshi.ui.theme.QiangzheTheme
 
 class MainActivity : ComponentActivity() {
@@ -12,8 +12,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            // 看片场景固定深色，夜间不刺眼
             QiangzheTheme(darkTheme = true) {
-                Text("强者影视")
+                QiangzheApp()
             }
         }
     }

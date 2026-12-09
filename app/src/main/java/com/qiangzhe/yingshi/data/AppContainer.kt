@@ -13,9 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class SettingsState(
-    val hwDecode: Boolean = true,
     val defaultSpeed: Float = 1f,
-    val aspect: Int = 0,            // 0 适应 1 裁切 2 拉伸 3 16:9 4 4:3
+    val aspect: Int = 0,            // 0 适应 1 裁切 2 拉伸
     val autoNext: Boolean = true,
     val gesture: Boolean = true,
     val rememberProgress: Boolean = true,
@@ -31,7 +30,6 @@ class Settings(private val prefs: SharedPreferences) {
     fun update(block: (SettingsState) -> SettingsState) {
         val new = block(_state.value)
         prefs.edit()
-            .putBoolean("hwDecode", new.hwDecode)
             .putFloat("defaultSpeed", new.defaultSpeed)
             .putInt("aspect", new.aspect)
             .putBoolean("autoNext", new.autoNext)
@@ -43,7 +41,6 @@ class Settings(private val prefs: SharedPreferences) {
     }
 
     private fun read() = SettingsState(
-        hwDecode = prefs.getBoolean("hwDecode", true),
         defaultSpeed = prefs.getFloat("defaultSpeed", 1f),
         aspect = prefs.getInt("aspect", 0),
         autoNext = prefs.getBoolean("autoNext", true),
@@ -90,6 +87,7 @@ class AppContainer(context: Context) {
     val configRepo = ConfigRepository(context)
     val store = Store(context)
     val settings = Settings(context.getSharedPreferences("qz_settings", Context.MODE_PRIVATE))
+    val searchPrefs: SharedPreferences = context.getSharedPreferences("qz_search", Context.MODE_PRIVATE)
     val liveRepo = LiveRepository()
     val parseResolver = ParseResolver { configRepo.state.value.config }
 

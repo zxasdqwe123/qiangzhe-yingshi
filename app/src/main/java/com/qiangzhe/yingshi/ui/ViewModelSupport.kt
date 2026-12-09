@@ -31,7 +31,7 @@ object Routes {
     const val DETAIL = "detail/{siteKey}/{vodId}?name={name}&pic={pic}&remarks={remarks}"
 
     fun detail(siteKey: String, vodId: String, name: String, pic: String, remarks: String): String {
-        fun e(s: String) = java.net.URLEncoder.encode(s.ifBlank { "-" }, "UTF-8")
+        fun e(s: String) = android.net.Uri.encode(s.ifBlank { "-" })
         return "detail/${e(siteKey)}/${e(vodId)}?name=${e(name)}&pic=${e(pic)}&remarks=${e(remarks)}"
     }
 }

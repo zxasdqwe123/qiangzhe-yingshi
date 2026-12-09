@@ -15,6 +15,7 @@ data class ConfigState(
     val error: String? = null,
     val config: TvBoxConfig? = null,
     val label: String = "",
+    val url: String = "",
     val raw: String = "",
     val saved: List<SavedConfig> = emptyList(),
 )
@@ -31,9 +32,10 @@ class ConfigRepository(context: Context) {
     init {
         val raw = prefs.getString("raw", "").orEmpty()
         val label = prefs.getString("label", "").orEmpty()
+        val url = prefs.getString("url", "").orEmpty()
         val saved = readSaved()
         val config = if (raw.isBlank()) null else runCatching { ConfigParser.parse(raw) }.getOrNull()
-        _state.value = ConfigState(config = config, label = label, raw = raw, saved = saved)
+        _state.value = ConfigState(config = config, label = label, url = url, raw = raw, saved = saved)
     }
 
     suspend fun refresh(url: String, remember: Boolean = true) {
@@ -46,8 +48,10 @@ class ConfigRepository(context: Context) {
             onSuccess = { (config, text) ->
                 val name = config.savedLabelFrom(url)
                 if (remember) addSaved(SavedConfig(name = name, url = url.trim()))
-                persist(text, name)
-                _state.update { it.copy(loading = false, error = null, config = config, label = name, raw = text) }
+                persist(text, name, url.trim())
+                _state.update {
+                    it.copy(loading = false, error = null, config = config, label = name, url = url.trim(), raw = text)
+                }
             },
             onFailure = { e ->
                 _state.update {
@@ -61,8 +65,8 @@ class ConfigRepository(context: Context) {
         _state.update { it.copy(loading = true, error = null) }
         runCatching { ConfigParser.parse(text) }.fold(
             onSuccess = { config ->
-                persist(text, label)
-                _state.update { it.copy(loading = false, error = null, config = config, label = label, raw = text) }
+                persist(text, label, "")
+                _state.update { it.copy(loading = false, error = null, config = config, label = label, url = "", raw = text) }
             },
             onFailure = { e ->
                 _state.update { it.copy(loading = false, error = "导入失败：${e.message}") }
@@ -84,8 +88,8 @@ class ConfigRepository(context: Context) {
         _state.update { it.copy(saved = trimmed) }
     }
 
-    private fun persist(raw: String, label: String) {
-        prefs.edit().putString("raw", raw).putString("label", label).apply()
+    private fun persist(raw: String, label: String, url: String) {
+        prefs.edit().putString("raw", raw).putString("label", label).putString("url", url).apply()
     }
 
     private fun readSaved(): List<SavedConfig> {

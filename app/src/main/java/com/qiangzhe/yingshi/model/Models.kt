@@ -1,7 +1,5 @@
 package com.qiangzhe.yingshi.model
 
-import com.google.gson.annotations.SerializedName
-
 // ---------- TVBox 配置文件（接口）结构 ----------
 // 只声明轻量版用得到的字段，其余字段靠 Gson 忽略。
 
